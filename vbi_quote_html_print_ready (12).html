@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VBI – Field Mapping Sheet</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    :root{
+      /* Palette copied from internal cost calculator */
+      --bg:#0a1630;
+      --panel:#0f2245;
+      --panel-soft:#111f3e;
+      --panel-alt:#132750;
+      --border:#1c3463;
+      --teal:#23c0d9;
+      --teal-soft:#23c0d99a;
+      --text:#ecf5ff;
+      --muted:#9fb3d9;
+      --ok:#38d39f;
+      --err:#ff6b6b;
+      --field:#0b1d3d;
+      --field-br:#1a3570;
+    }
+    html,body{height:auto}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:linear-gradient(180deg,var(--bg),#09132a);
+      color:var(--text);
+    }
+
+    .headerbar{
+      position:sticky;top:0;z-index:50;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:12px 18px;
+      background:linear-gradient(180deg,#101f3f,var(--bg));
+      border-bottom:1px solid var(--border);
+      box-shadow:0 8px 26px rgba(0,0,0,.55);
+    }
+    .headerbar .brand{
+      font-weight:800;letter-spacing:.2px;color:var(--teal);
+    }
+
+    .page{
+      max-width:1200px;width:100%;
+      margin:36px auto;
+      border:1px solid var(--border);
+      border-radius:18px;
+      background:var(--panel);
+      box-shadow:0 18px 40px rgba(0,0,0,.55);
+    }
+    .page-inner{padding:28px}
+
+    h1{margin:0 0 4px;font-size:1.25rem;font-weight:800;color:var(--teal)}
+    .subtle{color:var(--muted);font-size:.9rem}
+
+    .row{display:grid;gap:18px}
+    .row.cols-2{grid-template-columns:1fr 1fr}
+    .row.cols-3{grid-template-columns:1fr 1fr 1fr}
+    .row.cols-4{grid-template-columns:repeat(4,1fr)}
+    @media (max-width:920px){.row.cols-4{grid-template-columns:1fr 1fr}}
+    @media (max-width:720px){.row.cols-3,.row.cols-2{grid-template-columns:1fr}}
+
+    .box{
+      background:var(--panel-alt);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px;
+      color:var(--text);
+      overflow:hidden;
+    }
+    .box h2{
+      margin:0 0 10px;
+      font-size:.9rem;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+    }
+
+    label{display:block;font-size:.86rem;color:var(--muted);margin-bottom:6px}
+    .checkwrap{display:flex;gap:16px;flex-wrap:wrap}
+    .checkwrap label{display:flex;align-items:center;gap:8px;margin:0;color:var(--text)}
+
+    input[type="text"],input[type="date"],input[type="number"],select,textarea{
+      width:100%;min-height:44px;
+      border:1px solid var(--field-br);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:.98rem;
+      outline:none;
+      background:var(--field);
+      color:var(--text);
+    }
+    input:focus,select:focus,textarea:focus{
+      border-color:var(--teal);
+      box-shadow:0 0 0 3px var(--teal-soft);
+    }
+
+    table.grid{width:100%;border-collapse:collapse;table-layout:fixed}
+    .grid th,.grid td{
+      border:1px solid var(--border);
+      padding:10px 12px;
+      font-size:.95rem;
+      color:var(--text);
+      vertical-align:middle;
+    }
+    .grid th{
+      background:#0e2146;
+      color:var(--text);
+      font-weight:700;
+      letter-spacing:.03em;
+    }
+    .grid input,.grid select,.grid textarea{width:100%;min-height:40px}
+
+    .btn{
+      border:1px solid var(--border);
+      background:var(--teal);
+      color:#002333;
+      padding:9px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      min-height:40px;
+      font-size:.9rem;
+      transition:background .15s,transform .1s,box-shadow .15s;
+    }
+    .btn:hover{background:#3ed3e6;box-shadow:0 0 0 2px var(--teal-soft);transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn.icon{min-width:2.4rem;display:inline-flex;align-items:center;justify-content:center}
+
+    .toolbar{display:flex;gap:10px;align-items:center}
+    .subtle.small{font-size:.78rem;opacity:.9}
+  </style>
+</head>
+<body>
+  <div class="headerbar">
+    <div class="brand">VBI Field Map</div>
+    <div class="toolbar">
+      <button class="btn" id="saveBtn" onclick="submitToSheet(false)">Save to Sheet</button>
+      <button class="btn" id="printBtn" onclick="submitToSheet(true)">Save & Print</button>
+      <button class="btn" onclick="clearRoofRows()">Reset Roof Rows</button>
+    </div>
+  </div>
+
+  <div class="page"><div class="page-inner">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px;">
+      <div>
+        <h1>Vinyl Back Insulation (VBI) – Field Mapping Sheet</h1>
+        <div class="subtle">Bay Insulation Systems • High-R Estimating Group</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:700;">Gulf Coast Supply &amp; MFG</div>
+        <div class="subtle">14429 SW 2nd PL • Newberry FL 32669</div>
+      </div>
+        
+      </div>
+    </div>
+
+    <div class="row cols-4">
+      <div class="box"><label for="todaysDate">Today's Date</label><input id="todaysDate" type="date"></div>
+      <div class="box"><label for="bidDate">BID Date</label><input id="bidDate" type="date"></div>
+      <div class="box"><label for="startDate">Approximate Start Date</label><input id="startDate" type="date"></div>
+      <div class="box"><label for="dsm">DSM</label><input id="dsm" type="text" placeholder="Initials / Name"></div>
+    </div>
+
+    <div class="row cols-3" style="margin-top:12px;">
+      <div class="box">
+        <h2>Customer / Job Information</h2>
+        <div class="row cols-2">
+          <div><label for="company">Company</label><input id="company" type="text"></div>
+          <div><label for="jobName">Job Name</label><input id="jobName" type="text"></div>
+        </div>
+        <div class="row cols-2" style="margin-top:8px;">
+          <div><label for="address">Address</label><input id="address" type="text"></div>
+          <div><label for="cityState1">City / State</label><input id="cityState1" type="text"></div>
+        </div>
+        <div class="row cols-2" style="margin-top:8px;">
+          <div><label for="cityState2">City / State (Alt)</label><input id="cityState2" type="text"></div>
+          <div><label for="phone">Phone</label><input id="phone" type="text"></div>
+        </div>
+        <div class="row cols-2" style="margin-top:8px;">
+          <div><label for="contact">Contact</label><input id="contact" type="text"></div>
+          <div><label for="estimator">Estimator</label><input id="estimator" type="text" placeholder="Optional"></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>Invoicing</h2>
+        <div class="checkwrap" role="group" aria-label="Invoicing">
+          <label><input id="invCustomer" type="checkbox"> Customer</label>
+          <label><input id="invProgram" type="checkbox"> Program</label>
+          
+        </div>
+        <h2 style="margin-top:12px;">System(s) Being Quoted</h2>
+        <div class="checkwrap" role="group" aria-label="Systems">
+          <label><input type="checkbox" id="sysSkyliner"> Skyliner Bay Rider</label>
+          <label><input type="checkbox" id="sysOpti"> OptiLiner Sky Web II</label>
+          <label><input type="checkbox" id="sysMBI"> MBI</label>
+          <label><input type="checkbox" id="sysBanding"> Long Tab Banding</label>
+          <label><input type="checkbox" id="sysBayRunner"> Bay Runner</label>
+        </div>
+        <div style="margin-top:8px;">
+          <label>Facing type for Bay Rider or MBI</label>
+          <div class="checkwrap">
+            <label><input type="radio" name="facing" value="white"> White</label>
+            <label><input type="radio" name="facing" value="black"> Black</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>Layers & Accessories</h2>
+        <table class="grid">
+          <thead>
+            <tr>
+              <th style="width:30%">Layer</th>
+              <th>Thickness</th>
+              <th>R-Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1st Layer</td>
+              <td><input id="l1_thk" type="text" placeholder="e.g., 3&quot;"></td>
+              <td><input id="l1_r" type="text" placeholder="e.g., R-10"></td>
+            </tr>
+            <tr>
+              <td>2nd Layer</td>
+              <td><input id="l2_thk" type="text"></td>
+              <td><input id="l2_r" type="text"></td>
+            </tr>
+            <tr>
+              <td>3rd Layer</td>
+              <td><input id="l3_thk" type="text"></td>
+              <td><input id="l3_r" type="text"></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="checkwrap" style="margin-top:8px;" role="group" aria-label="Accessories">
+          <label><input id="accPatch" type="checkbox"> Patch Tape</label>
+          <label><input id="accDF" type="checkbox"> D/F Tape</label>
+          <label><input id="accTbt" type="checkbox"> Thermal Break Tape</label>
+          <label><input id="accInsul" type="checkbox"> Insul-Hold</label>
+          <label><input id="accSkyhook" type="checkbox"> Skyhook</label>
+        </div>
+        <div style="margin-top:8px;">
+          <label for="thermalBlocks">Thermal Blocks</label>
+          <input id="thermalBlocks" type="text" placeholder="Qty / Size / Notes">
+        </div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:12px;">
+      <h2>Roof</h2>
+      <table class="grid" id="roofTbl">
+        <thead>
+          <tr>
+            <th style="width:6%">Bldg</th>
+            <th style="width:12%">Width</th>
+            <th style="width:12%">Length</th>
+            <th style="width:12%">Height</th>
+            <th style="width:12%">Pitch</th>
+            <th style="width:12%">Slope</th>
+            <th>Deducts</th>
+            <th style="width:3.2em"></th>
+          </tr>
+        </thead>
+        <tbody id="roofBody"></tbody>
+      </table>
+      <div class="subtle small" style="margin-top:6px;">All building shape standard unless otherwise noted. Pitch decimal or whole number. Slope 1 = SS, 2 = G.</div>
+      <div class="toolbar" style="justify-content:flex-start;margin-top:8px;">
+        <button class="btn" id="addRowBtn" onclick="addRoofRow()">+ Add Row</button>
+        <button class="btn" onclick="clearRoofRows()">Reset to 1 Row</button>
+        <div class="subtle small" id="rowCount" style="margin-left:8px;">1 of 10 rows</div>
+      </div>
+    </div>
+
+    <div class="row cols-2" style="margin-top:12px;align-items:start;">
+      <div class="box">
+        <h2>Notes</h2>
+        <textarea id="notes" rows="6" placeholder="Special instructions, lead times, warranty notes, color codes, etc."></textarea>
+      </div>
+      <div class="box">
+        <h2>For Office Use</h2>
+        <div class="subtle">(Optional space for internal initials, checklist, etc.)</div>
+      </div>
+    </div>
+
+  </div></div>
+
+  <script>
+    // DESIGN-ONLY JS (no print / no sheet submit)
+    const roofBody = document.getElementById('roofBody');
+
+    function decorateRoofRow(tr){
+      // Width = inches (")
+      const widthInput  = tr.querySelector('td:nth-child(2) input');
+      // Length = feet (')
+      const lengthInput = tr.querySelector('td:nth-child(3) input');
+
+      function ensureUnit(el, unit){
+        if(!el) return;
+        el.addEventListener('blur', () => {
+          let v = (el.value || '').trim();
+          if(!v) return; // allow blank
+          // Strip any trailing quote characters to avoid doubling
+          if(v.endsWith('"') || v.endsWith("'")){
+            v = v.slice(0, -1).trim();
+          }
+          el.value = v + unit;
+        });
+      }
+
+      ensureUnit(widthInput, '"');
+      ensureUnit(lengthInput, "'");
+    }
+
+    function addRoofRow(data={}){
+      const max = 10;
+      if (roofBody.children.length >= max) return;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="num bldgCell"></td>
+        <td><input type="text" placeholder='0"'></td>
+        <td><input type="text" placeholder="0'"></td>
+        <td><input type="number" step="0.01" placeholder="0"></td>
+        <td><input type="text" placeholder="e.g., 4/12"></td>
+        <td><select><option value="1">1 = SS</option><option value="2">2 = G</option></select></td>
+        <td><input type="text" placeholder="Notes / deductions"></td>
+        <td class="num"><button class="btn icon" title="Remove" onclick="removeRoofRow(this)">✕</button></td>`;
+      roofBody.appendChild(tr);
+
+      const inputs = tr.querySelectorAll('input, select');
+      const [w,len,h,pitch,slope,deduct] = inputs;
+      if (w) w.value = (data.width ?? '');
+      if (len) len.value = (data.length ?? '');
+      if (h) h.value = (data.height ?? '');
+      if (pitch) pitch.value = (data.pitch ?? '');
+      if (slope) slope.value = (data.slope ?? '1');
+      if (deduct) deduct.value = (data.deduct ?? '');
+
+      decorateRoofRow(tr);
+      renumberRoofRows();
+      updateAddBtnState();
+    }
+
+    function removeRoofRow(btn){ btn.closest('tr').remove(); renumberRoofRows(); updateAddBtnState(); }
+    function clearRoofRows(){ roofBody.innerHTML=''; addRoofRow(); }
+    function renumberRoofRows(){ [...roofBody.querySelectorAll('.bldgCell')].forEach((td,i)=> td.textContent = i+1); }
+    function updateAddBtnState(){
+      const count = roofBody.children.length;
+      const addBtn = document.getElementById('addRowBtn');
+      const rowCount = document.getElementById('rowCount');
+      if (addBtn) addBtn.disabled = count >= 10;
+      if (rowCount) rowCount.textContent = `${count} of 10 rows`;
+    }
+
+    // defaults
+    document.getElementById('todaysDate').valueAsDate = new Date();
+    clearRoofRows();
+  </script>
+  <!-- Standalone data loader: fills inputs from Base64 JSON in URL hash and optionally auto-prints -->
+  <script>
+  (function(){
+    const FIELD_IDS = [
+      'todaysDate','bidDate','startDate','dsm',
+      'company','jobName','address','cityState1','cityState2','phone','contact','estimator',
+      'invCustomer','invProgram','invAccount',
+      'sysSkyliner','sysOpti','sysMBI','sysBanding','sysBayRunner',
+      'l1_thk','l1_r','l2_thk','l2_r','l3_thk','l3_r',
+      'accPatch','accDF','accTbt','accInsul','accSkyhook',
+      'thermalBlocks','notes'
+    ];
+
+    function $(id){ return document.getElementById(id); }
+
+    function isIsoDate(s){ return typeof s === 'string' && s.length === 10 && s.indexOf('-') === 4; }
+
+    function setVal(id, val){
+      const el = $(id);
+      if(!el) return;
+      if(el.type === 'checkbox'){
+        const v = String(val||'').toUpperCase();
+        el.checked = (v==='TRUE' || v==='Y' || v==='YES' || v==='1');
+        return;
+      }
+      if(el.type === 'date'){
+        el.value = isIsoDate(val) ? val : (val ? new Date(val).toISOString().slice(0,10) : '');
+        return;
+      }
+      el.value = (val == null ? '' : String(val));
+    }
+
+    function setFacing(val){
+      if(!val) return;
+      const normalized = String(val).toLowerCase();
+      const node = document.querySelector('input[name="facing"][value="'+normalized+'"]');
+      if(node) node.checked = true;
+    }
+
+    function fillRoof(rows){
+      if(!Array.isArray(rows) || rows.length===0) return;
+      if(typeof clearRoofRows === 'function') clearRoofRows();
+      rows.forEach(function(r,i){
+        if(i===0){
+          const first = document.querySelector('#roofBody tr');
+          if(!first) return;
+          const cells = first.querySelectorAll('input, select');
+          if(cells[0]) cells[0].value = r.width  || '';
+          if(cells[1]) cells[1].value = r.length || '';
+          if(cells[2]) cells[2].value = r.height || '';
+          if(cells[3]) cells[3].value = r.pitch  || '';
+          if(cells[4]) cells[4].value = r.slope  || '1';
+          if(cells[5]) cells[5].value = r.deduct || '';
+        } else if(typeof addRoofRow === 'function') {
+          addRoofRow(r);
+        }
+      });
+    }
+
+    function decodePayload(){
+      var hash = location.hash ? location.hash.slice(1) : '';
+      if(!hash) return null;
+      try { return JSON.parse(atob(decodeURIComponent(hash))); }
+      catch(e){ console.warn('Bad payload in hash:', e); return null; }
+    }
+
+    function maybePrint(){
+      var qs = new URLSearchParams(location.search);
+      if(qs.get('print') === '1') setTimeout(function(){ window.print(); }, 50);
+    }
+
+    var data = decodePayload();
+    if(data){
+      FIELD_IDS.forEach(function(id){ setVal(id, data[id]); });
+      setFacing(data.facing);
+      fillRoof(data.roof);
+      if($('todaysDate') && !$('todaysDate').value) $('todaysDate').valueAsDate = new Date();
+      maybePrint();
+    }
+  })();
+  </script>
+  <!-- Submit to Apps Script Web App: writes to QuoteForm, returns PDF URL when print=true -->
+  <script>
+    // 1) Replace this with your deployed Apps Script Web App URL (ends with /exec)
+    const EXEC_URL = "https://script.google.com/macros/s/AKfycbwt2MhB6TIDFCCj_0clnt2zgHzqv84Pcy4flIZhg84/exec";
+
+    function collectPageData(){
+      const gv = id => {
+        const el = document.getElementById(id);
+        if(!el) return '';
+        if(el.type === 'checkbox') return el.checked ? 'TRUE' : 'FALSE';
+        return String(el.value ?? '');
+      };
+      const selectedFacing = (document.querySelector('input[name="facing"]:checked')?.value || '');
+      const roof = [...document.querySelectorAll('#roofBody tr')].map(tr => {
+        const [w,len,h,pitch,slope,deduct] = tr.querySelectorAll('input, select');
+        return {
+          width:  w?.value || '',
+          length: len?.value || '',
+          height: h?.value || '',
+          pitch:  pitch?.value || '',
+          slope:  slope?.value || '',
+          deduct: deduct?.value || ''
+        };
+      });
+      return {
+        todaysDate: gv('todaysDate'), bidDate: gv('bidDate'), startDate: gv('startDate'), dsm: gv('dsm'),
+        company: gv('company'), jobName: gv('jobName'), address: gv('address'), cityState1: gv('cityState1'), cityState2: gv('cityState2'),
+        phone: gv('phone'), contact: gv('contact'), estimator: gv('estimator'),
+        invCustomer: gv('invCustomer'), invProgram: gv('invProgram'), invAccount: gv('invAccount'),
+        sysSkyliner: gv('sysSkyliner'), sysOpti: gv('sysOpti'), sysMBI: gv('sysMBI'), sysBanding: gv('sysBanding'), sysBayRunner: gv('sysBayRunner'),
+        facing: selectedFacing,
+        l1_thk: gv('l1_thk'), l1_r: gv('l1_r'), l2_thk: gv('l2_thk'), l2_r: gv('l2_r'), l3_thk: gv('l3_thk'), l3_r: gv('l3_r'),
+        accPatch: gv('accPatch'), accDF: gv('accDF'), accTbt: gv('accTbt'), accInsul: gv('accInsul'), accSkyhook: gv('accSkyhook'),
+        thermalBlocks: gv('thermalBlocks'), notes: gv('notes'),
+        roof
+      };
+    }
+
+    async function submitToSheet(printAfter){
+      if(!EXEC_URL.includes('/exec')){
+        alert('Configure EXEC_URL to your Apps Script Web App (Deploy → Web app → /exec).');
+        return;
+      }
+      const btn = printAfter ? document.getElementById('printBtn') : document.getElementById('saveBtn');
+      const orig = btn.textContent; btn.disabled = true; btn.textContent = printAfter ? 'Saving & Preparing…' : 'Saving…';
+      try{
+        const payload = collectPageData();
+        const res = await fetch(EXEC_URL, { mode: 'cors', credentials: 'omit', method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: new URLSearchParams({ payload: JSON.stringify(payload), print: printAfter ? '1' : '0' })
+        });
+        let data = null; try{ data = await res.json(); }catch(_){ /* ignore */ }
+        if(!res.ok){ throw new Error('Server error'); }
+        if(data && data.ok){
+          if(printAfter && data.pdfUrl){ window.open(data.pdfUrl, '_blank', 'noopener'); }
+          else { alert('Saved to Sheet.'); }
+        } else {
+          alert('Saved, but no PDF returned. If you expected a PDF, check the Apps Script doPost.');
+        }
+      }catch(e){
+        alert('Submit failed: '+ e.message);
+      }finally{
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+  </script>
+
+  <!-- Override submit function to avoid CORS using a cross-origin form POST -->
+  <script>
+    function submitToSheet(printAfter){
+      const EXEC_URL = "https://script.google.com/macros/s/AKfycbwt2MhB6TIDFCCj_0clnt2zgHzqv84Pcy4flIZhg84/exec";
+      if(!EXEC_URL.includes('/exec')){ alert('Configure EXEC_URL to your Apps Script Web App (Deploy → Web app → /exec).'); return; }
+      const btn = printAfter ? document.getElementById('printBtn') : document.getElementById('saveBtn');
+      const orig = btn.textContent; btn.disabled = true; btn.textContent = printAfter ? 'Saving & Preparing…' : 'Saving…';
+
+      const payload = (typeof collectPageData === 'function') ? collectPageData() : {};
+
+      // Create/reuse a hidden form (cross-origin forms do not require CORS)
+      let form = document.getElementById('execForm');
+      if(!form){
+        form = document.createElement('form');
+        form.id = 'execForm';
+        form.method = 'POST';
+        form.style.display = 'none';
+        document.body.appendChild(form);
+      }
+      form.action = EXEC_URL;
+      form.target = printAfter ? '_blank' : 'vbi_sink';
+
+      // Clean children
+      while(form.firstChild) form.removeChild(form.firstChild);
+
+      const inputPayload = document.createElement('input');
+      inputPayload.type = 'hidden';
+      inputPayload.name = 'payload';
+      inputPayload.value = JSON.stringify(payload);
+
+      const inputPrint = document.createElement('input');
+      inputPrint.type = 'hidden';
+      inputPrint.name = 'print';
+      inputPrint.value = printAfter ? '1' : '0';
+
+      form.appendChild(inputPayload);
+      form.appendChild(inputPrint);
+      form.submit();
+
+      setTimeout(()=>{ btn.disabled = false; btn.textContent = orig; if(!printAfter) alert('Saved to Sheet.'); }, 800);
+    }
+  </script>
+
+  <!-- Hidden iframe sink for save-only POSTs (keeps user on page) -->
+  <iframe name="vbi_sink" style="display:none;width:0;height:0;border:0"></iframe>
+</body>
+</html>
